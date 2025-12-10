@@ -148,11 +148,7 @@ export default function ServicesPage() {
                 <TableCell className="hidden sm:table-cell">
                   {service.image_url ? (
                     <Image
-                      src={
-                        service.image_url.startsWith("http")
-                          ? service.image_url
-                          : `${service.image_url}`
-                      }
+                      src={service.image_url}
                       alt={service.name}
                       width={64}
                       height={64}
