@@ -55,6 +55,7 @@ export default function MessagesPage() {
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {
+    setLoading(true);
     async function fetchMessages() {
       try {
         const res = await fetch("https://rehabserver.onrender.com/contacts");
