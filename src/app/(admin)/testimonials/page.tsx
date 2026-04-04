@@ -136,6 +136,7 @@ export default function TestimonialsPage() {
                         alt={t.patient_name}
                         fill
                         className="rounded-full object-cover"
+                        unoptimized
                       />
                     </div>
 
