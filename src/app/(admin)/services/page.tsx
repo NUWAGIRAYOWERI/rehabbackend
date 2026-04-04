@@ -154,6 +154,7 @@ export default function ServicesPage() {
                       height={64}
                       className="aspect-square rounded-md object-cover"
                     />
+                    
                   ) : (
                     <Image
                       src="/placeholder.png"

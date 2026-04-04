@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import {
   Card,
   CardContent,
@@ -11,7 +12,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { PlusCircle, MoreHorizontal, Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -120,167 +120,175 @@ export default function TestimonialsPage() {
         </p>
       ) : (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          {testimonials.map((t) => (
-            <Card key={t.testimonial_id} className="overflow-hidden">
-              <CardHeader className="flex flex-row items-start justify-between">
-                <div className="flex items-center gap-4">
-                  <Avatar className="h-16 w-16">
-                    <AvatarImage
-                      src={
-                        t.photo_url && !t.photo_url.startsWith("http")
-                          ? `${API_URL}${
-                              t.photo_url.startsWith("/") ? "" : "/"
-                            }${t.photo_url}`
-                          : t.photo_url || "/default-avatar.png"
-                      }
-                      alt={t.patient_name}
-                    />
-                    <AvatarFallback>
-                      {t.patient_name.charAt(0).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <CardTitle>{t.patient_name}</CardTitle>
-                    {t.created_at && (
-                      <CardDescription>
-                        {format(new Date(t.created_at), "PPP")}
-                      </CardDescription>
-                    )}
+          {testimonials.map((t) => {
+            const imageSrc = t.photo_url
+              ? `${API_URL}${t.photo_url}`
+              : "/default-avatar.png";
+
+            return (
+              <Card key={t.testimonial_id} className="overflow-hidden">
+                <CardHeader className="flex flex-row items-start justify-between">
+                  <div className="flex items-center gap-4">
+                    {/* ✅ Next.js Image Avatar */}
+                    <div className="h-16 w-16 relative">
+                      <Image
+                        src={imageSrc}
+                        alt={t.patient_name}
+                        fill
+                        className="rounded-full object-cover"
+                      />
+                    </div>
+
+                    <div>
+                      <CardTitle>{t.patient_name}</CardTitle>
+                      {t.created_at && (
+                        <CardDescription>
+                          {format(new Date(t.created_at), "PPP")}
+                        </CardDescription>
+                      )}
+                    </div>
                   </div>
-                </div>
 
-                {/* Dropdown Actions */}
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" className="h-8 w-8">
-                      <MoreHorizontal className="h-4 w-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                  {/* Dropdown Actions */}
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" className="h-8 w-8">
+                        <MoreHorizontal className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
 
-                    {/* ✅ View Action */}
-                    <Dialog>
-                      <DialogTrigger asChild>
-                        <DropdownMenuItem
-                          onSelect={(e) => e.preventDefault()}
-                          onClick={() => setSelected(t)}
-                        >
-                          View
-                        </DropdownMenuItem>
-                      </DialogTrigger>
-                      <DialogContent className="sm:max-w-lg">
-                        <DialogHeader>
-                          <DialogTitle>{t.patient_name}</DialogTitle>
-                          <DialogDescription>
-                            Testimonial Details
-                          </DialogDescription>
-                        </DialogHeader>
-                        <div className="space-y-4">
-                          <img
-                            src={
-                              t.photo_url && !t.photo_url.startsWith("http")
-                                ? `${API_URL}${
-                                    t.photo_url.startsWith("/") ? "" : "/"
-                                  }${t.photo_url}`
-                                : t.photo_url || "/default-avatar.png"
-                            }
-                            alt={t.patient_name}
-                            className="w-32 h-32 rounded-full object-cover mx-auto border"
-                          />
-                          <p className="text-center italic text-gray-600">
-                            "{t.message}"
-                          </p>
-                          <div className="flex justify-center text-yellow-500">
-                            {[...Array(5)].map((_, i) => (
-                              <Star
-                                key={i}
-                                className={`h-5 w-5 ${
-                                  i < t.rating
-                                    ? "fill-current"
-                                    : "text-gray-300"
-                                }`}
-                              />
-                            ))}
-                          </div>
-                          <div className="text-sm text-center">
-                            <span className="font-semibold">Status:</span>{" "}
-                            <Badge
-                              variant={
-                                t.status === "Approved"
-                                  ? "default"
-                                  : "secondary"
-                              }
-                            >
-                              {t.status}
-                            </Badge>
-                          </div>
-                        </div>
-                      </DialogContent>
-                    </Dialog>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuLabel>Actions</DropdownMenuLabel>
 
-                    {/* 🗑️ Delete Action */}
-                    <AlertDialog>
-                      <AlertDialogTrigger asChild>
-                        <DropdownMenuItem
-                          onSelect={(e) => e.preventDefault()}
-                          className="text-destructive"
-                        >
-                          Delete
-                        </DropdownMenuItem>
-                      </AlertDialogTrigger>
-                      <AlertDialogContent>
-                        <AlertDialogHeader>
-                          <AlertDialogTitle>
-                            Are you absolutely sure?
-                          </AlertDialogTitle>
-                          <AlertDialogDescription>
-                            This will permanently delete the testimonial from "
-                            {t.patient_name}".
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel>Cancel</AlertDialogCancel>
-                          <AlertDialogAction
-                            onClick={() => handleDelete(t.testimonial_id)}
+                      {/* View */}
+                      <Dialog>
+                        <DialogTrigger asChild>
+                          <DropdownMenuItem
+                            onSelect={(e) => e.preventDefault()}
+                            onClick={() => setSelected(t)}
                           >
-                            Continue
-                          </AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </AlertDialog>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </CardHeader>
+                            View
+                          </DropdownMenuItem>
+                        </DialogTrigger>
 
-              <CardContent>
-                <p className="italic text-foreground/80">{t.message}</p>
-              </CardContent>
+                        <DialogContent className="sm:max-w-lg">
+                          <DialogHeader>
+                            <DialogTitle>{t.patient_name}</DialogTitle>
+                            <DialogDescription>
+                              Testimonial Details
+                            </DialogDescription>
+                          </DialogHeader>
 
-              <CardFooter className="flex justify-between">
-                <div className="flex text-yellow-500">
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className={`h-5 w-5 ${
-                        i < t.rating ? "fill-current" : "text-gray-300"
-                      }`}
-                    />
-                  ))}
-                </div>
-                <Badge
-                  variant={t.status === "Approved" ? "default" : "secondary"}
-                  className={
-                    t.status === "Approved"
-                      ? "bg-green-100 text-green-800"
-                      : "bg-gray-200 text-gray-700"
-                  }
-                >
-                  {t.status}
-                </Badge>
-              </CardFooter>
-            </Card>
-          ))}
+                          <div className="space-y-4">
+                            {/* ✅ Fixed Dialog Image */}
+                            <div className="w-32 h-32 relative mx-auto">
+                              <Image
+                                src={imageSrc}
+                                alt={t.patient_name}
+                                fill
+                                className="rounded-full object-cover border"
+                              />
+                            </div>
+
+                            <p className="text-center italic text-gray-600">
+                              "{t.message}"
+                            </p>
+
+                            <div className="flex justify-center text-yellow-500">
+                              {[...Array(5)].map((_, i) => (
+                                <Star
+                                  key={i}
+                                  className={`h-5 w-5 ${
+                                    i < t.rating
+                                      ? "fill-current"
+                                      : "text-gray-300"
+                                  }`}
+                                />
+                              ))}
+                            </div>
+
+                            <div className="text-sm text-center">
+                              <span className="font-semibold">Status:</span>{" "}
+                              <Badge
+                                variant={
+                                  t.status === "Approved"
+                                    ? "default"
+                                    : "secondary"
+                                }
+                              >
+                                {t.status}
+                              </Badge>
+                            </div>
+                          </div>
+                        </DialogContent>
+                      </Dialog>
+
+                      {/* Delete */}
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <DropdownMenuItem
+                            onSelect={(e) => e.preventDefault()}
+                            className="text-destructive"
+                          >
+                            Delete
+                          </DropdownMenuItem>
+                        </AlertDialogTrigger>
+
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>
+                              Are you absolutely sure?
+                            </AlertDialogTitle>
+                            <AlertDialogDescription>
+                              This will permanently delete the testimonial from
+                              "{t.patient_name}".
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction
+                              onClick={() => handleDelete(t.testimonial_id)}
+                            >
+                              Continue
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </CardHeader>
+
+                <CardContent>
+                  <p className="italic text-foreground/80">{t.message}</p>
+                </CardContent>
+
+                <CardFooter className="flex justify-between">
+                  <div className="flex text-yellow-500">
+                    {[...Array(5)].map((_, i) => (
+                      <Star
+                        key={i}
+                        className={`h-5 w-5 ${
+                          i < t.rating ? "fill-current" : "text-gray-300"
+                        }`}
+                      />
+                    ))}
+                  </div>
+
+                  <Badge
+                    variant={t.status === "Approved" ? "default" : "secondary"}
+                    className={
+                      t.status === "Approved"
+                        ? "bg-green-100 text-green-800"
+                        : "bg-gray-200 text-gray-700"
+                    }
+                  >
+                    {t.status}
+                  </Badge>
+                </CardFooter>
+              </Card>
+            );
+          })}
         </div>
       )}
     </div>
